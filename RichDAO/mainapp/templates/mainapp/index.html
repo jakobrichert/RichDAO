@@ -1,12 +1,77 @@
 {% extends 'mainapp/base.html' %}
-{% block title %}Create asset{% endblock %}
+{% block title %}RichDAO - Decentralized Autonomous Organizations on Algorand{% endblock %}
 {% block body %}
-  <h1>Create your Algorand Smart Asset</h1>
-  <form action="assets" method="post">
-    {% csrf_token %}
-    <table>{{ form.as_table }}</table>
-    <input type="submit" name="submit" value="Submit"> 
+  <div class="hero">
+    <h1>Welcome to RichDAO</h1>
+    <p>Create and manage Decentralized Autonomous Organizations on Algorand</p>
+    <a href="{% url 'create_dao' %}" class="btn btn-primary">Create Your DAO</a>
+  </div>
 
-    
-  </form>
+  <div class="stats">
+    <div class="stat-item">
+      <div class="stat-value">{{ daos.count }}</div>
+      <div class="stat-label">Active DAOs</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-value">{{ recent_proposals.count }}</div>
+      <div class="stat-label">Active Proposals</div>
+    </div>
+  </div>
+
+  <h2 style="color: white; margin-bottom: 1rem;">Explore DAOs</h2>
+
+  {% if daos %}
+    <div class="card-grid">
+      {% for dao in daos %}
+        <div class="card">
+          <h2>{{ dao.name }}</h2>
+          <p>{{ dao.description|truncatewords:20 }}</p>
+          <div style="margin-top: 1rem;">
+            <strong>Members:</strong> {{ dao.member_count }}<br>
+            <strong>Proposals:</strong> {{ dao.proposal_count }}
+          </div>
+          <div style="margin-top: 1rem;">
+            <a href="{% url 'dao_detail' dao.id %}" class="btn btn-primary">View DAO</a>
+            <a href="{% url 'join_dao' dao.id %}" class="btn btn-secondary">Join</a>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="card">
+      <h2>No DAOs Yet</h2>
+      <p>Be the first to create a DAO on RichDAO!</p>
+      <a href="{% url 'create_dao' %}" class="btn btn-primary">Create First DAO</a>
+    </div>
+  {% endif %}
+
+  {% if recent_proposals %}
+    <h2 style="color: white; margin: 2rem 0 1rem 0;">Recent Active Proposals</h2>
+    <div class="card">
+      <table>
+        <thead>
+          <tr>
+            <th>Proposal</th>
+            <th>DAO</th>
+            <th>Votes For</th>
+            <th>Votes Against</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for proposal in recent_proposals %}
+            <tr>
+              <td>{{ proposal.proposal_name }}</td>
+              <td>{{ proposal.dao.name }}</td>
+              <td>{{ proposal.votes_for }}</td>
+              <td>{{ proposal.votes_against }}</td>
+              <td><span class="badge badge-{{ proposal.status }}">{{ proposal.get_status_display }}</span></td>
+              <td><a href="{% url 'proposal_detail' proposal.id %}" class="btn btn-primary" style="padding: 0.5rem 1rem; font-size: 0.9rem;">Vote</a></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% endif %}
 {% endblock %}

@@ -1,0 +1,15 @@
+{% extends 'mainapp/base.html' %}
+{% block title %}Create Bounty for {{ dao.name }}{% endblock %}
+{% block body %}
+  <div class="card">
+    <h1>Create Bounty</h1>
+    <p>Create a new bounty for <strong>{{ dao.name }}</strong></p>
+
+    <form method="post">
+      {% csrf_token %}
+      <table>{{ form.as_table }}</table>
+      <input type="submit" value="Create Bounty" class="btn btn-primary">
+      <a href="{% url 'dao_detail' dao.id %}" class="btn btn-secondary">Cancel</a>
+    </form>
+  </div>
+{% endblock %}

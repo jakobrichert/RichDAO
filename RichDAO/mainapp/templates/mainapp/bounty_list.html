@@ -1,0 +1,32 @@
+{% extends 'mainapp/base.html' %}
+{% block title %}Open Bounties{% endblock %}
+{% block body %}
+  <div class="hero">
+    <h1>Open Bounties</h1>
+    <p>Browse and claim available bounties from various DAOs</p>
+  </div>
+
+  {% if bounties %}
+    <div class="card-grid">
+      {% for bounty in bounties %}
+        <div class="card">
+          <h2>{{ bounty.name }}</h2>
+          <p>{{ bounty.description|truncatewords:20 }}</p>
+          <div style="margin-top: 1rem;">
+            <strong>Reward:</strong> {{ bounty.reward }} {{ bounty.currency }}<br>
+            <strong>DAO:</strong> <a href="{% url 'dao_detail' bounty.dao.id %}">{{ bounty.dao.name }}</a><br>
+            <strong>Status:</strong> <span class="badge badge-{{ bounty.status }}">{{ bounty.get_status_display }}</span>
+          </div>
+          <div style="margin-top: 1rem;">
+            <a href="{% url 'dao_detail' bounty.dao.id %}" class="btn btn-primary">View DAO</a>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="card">
+      <h2>No Open Bounties</h2>
+      <p>Check back later for new opportunities!</p>
+    </div>
+  {% endif %}
+{% endblock %}

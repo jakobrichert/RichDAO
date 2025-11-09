@@ -22,8 +22,9 @@ INITIAL_FUNDS = 1000000000  # in microAlgos
 ## CLIENTS
 def _algod_client():
     """Instantiate and return Algod client object."""
-    algod_address = "youre algo address"
-    algod_token = "your algod token"
+    import os
+    algod_address = os.environ.get('ALGOD_ADDRESS', 'https://testnet-api.algonode.cloud')
+    algod_token = os.environ.get('ALGOD_TOKEN', '')
     return algod.AlgodClient(algod_token, algod_address)
 
 
