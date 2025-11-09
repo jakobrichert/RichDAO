@@ -1,0 +1,15 @@
+{% extends 'mainapp/base.html' %}
+{% block title %}Create New DAO{% endblock %}
+{% block body %}
+  <div class="card">
+    <h1>Create a New DAO</h1>
+    <p>Fill in the details below to create your Decentralized Autonomous Organization on Algorand.</p>
+
+    <form method="post">
+      {% csrf_token %}
+      <table>{{ form.as_table }}</table>
+      <input type="submit" value="Create DAO" class="btn btn-primary">
+      <a href="{% url 'index' %}" class="btn btn-secondary">Cancel</a>
+    </form>
+  </div>
+{% endblock %}

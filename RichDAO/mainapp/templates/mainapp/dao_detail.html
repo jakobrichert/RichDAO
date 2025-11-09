@@ -1,0 +1,113 @@
+{% extends 'mainapp/base.html' %}
+{% block title %}{{ dao.name }} - DAO Details{% endblock %}
+{% block body %}
+  <div class="card">
+    <h1>{{ dao.name }}</h1>
+    <p>{{ dao.description }}</p>
+
+    <div style="margin-top: 1.5rem;">
+      <strong>Creator:</strong> {{ dao.creator_wallet|truncatechars:20 }}<br>
+      <strong>Members:</strong> {{ dao.member_count }}<br>
+      <strong>Proposals:</strong> {{ dao.proposal_count }}<br>
+      <strong>Created:</strong> {{ dao.created_at|date:"M d, Y" }}
+    </div>
+
+    <div style="margin-top: 2rem;">
+      <a href="{% url 'join_dao' dao.id %}" class="btn btn-primary">Join DAO</a>
+      <a href="{% url 'create_proposal' dao.id %}" class="btn btn-success">Create Proposal</a>
+      <a href="{% url 'create_bounty' dao.id %}" class="btn btn-secondary">Create Bounty</a>
+    </div>
+  </div>
+
+  <h2 style="color: white; margin: 2rem 0 1rem 0;">Members</h2>
+  <div class="card">
+    {% if members %}
+      <table>
+        <thead>
+          <tr>
+            <th>Wallet Address</th>
+            <th>Name</th>
+            <th>Role</th>
+            <th>Joined</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for member in members %}
+            <tr>
+              <td>{{ member.wallet|truncatechars:30 }}</td>
+              <td>{{ member.name|default:"Anonymous" }}</td>
+              <td>{% if member.is_admin %}<span class="badge badge-active">Admin</span>{% else %}Member{% endif %}</td>
+              <td>{{ member.joined_at|date:"M d, Y" }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p>No members yet. Be the first to join!</p>
+    {% endif %}
+  </div>
+
+  <h2 style="color: white; margin: 2rem 0 1rem 0;">Proposals</h2>
+  <div class="card">
+    {% if proposals %}
+      <table>
+        <thead>
+          <tr>
+            <th>Proposal</th>
+            <th>Proposer</th>
+            <th>Votes For</th>
+            <th>Votes Against</th>
+            <th>Status</th>
+            <th>Deadline</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for proposal in proposals %}
+            <tr>
+              <td>{{ proposal.proposal_name }}</td>
+              <td>{{ proposal.proposer_name|default:proposal.proposer_wallet|truncatechars:20 }}</td>
+              <td>{{ proposal.votes_for }}</td>
+              <td>{{ proposal.votes_against }}</td>
+              <td><span class="badge badge-{{ proposal.status }}">{{ proposal.get_status_display }}</span></td>
+              <td>{{ proposal.deadline|date:"M d, Y" }}</td>
+              <td><a href="{% url 'proposal_detail' proposal.id %}" class="btn btn-primary" style="padding: 0.5rem 1rem; font-size: 0.9rem;">View</a></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p>No proposals yet. Create the first proposal!</p>
+    {% endif %}
+  </div>
+
+  <h2 style="color: white; margin: 2rem 0 1rem 0;">Bounties</h2>
+  <div class="card">
+    {% if bounties %}
+      <table>
+        <thead>
+          <tr>
+            <th>Bounty</th>
+            <th>Reward</th>
+            <th>Currency</th>
+            <th>Status</th>
+            <th>Created</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for bounty in bounties %}
+            <tr>
+              <td>{{ bounty.name }}</td>
+              <td>{{ bounty.reward }}</td>
+              <td>{{ bounty.currency }}</td>
+              <td><span class="badge badge-{{ bounty.status }}">{{ bounty.get_status_display }}</span></td>
+              <td>{{ bounty.created_at|date:"M d, Y" }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p>No bounties yet. Create the first bounty!</p>
+    {% endif %}
+  </div>
+{% endblock %}

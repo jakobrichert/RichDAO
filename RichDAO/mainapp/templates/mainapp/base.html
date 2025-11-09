@@ -1,16 +1,43 @@
 {% load static %}<!DOCTYPE html>
-<html>
+<html lang="en">
   <head>
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{% block title %}Accounts{% endblock %}</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}RichDAO - Algorand DAO Platform{% endblock %}</title>
     <link rel="stylesheet" type="text/css" href="{% static 'mainapp/style.css' %}">
   </head>
   <body>
-    <div class="topnav">
-      <a href="/"{% if request.path == '/' %} class="active"{% endif %}>Asset Creation</a>
-      <a href="/about/"{% if request.path == '/about/' %} class="active"{% endif %}>About</a>
-      <a href="/terms/"{% if request.path == '/terms/' %} class="active"{% endif %}>Terms</a>
-    </div>
-    <div class="body">{% block body %}{% endblock %}</div>
+    <nav class="navbar">
+      <div class="nav-container">
+        <a href="{% url 'index' %}" class="logo">RichDAO</a>
+        <div class="nav-links">
+          <a href="{% url 'index' %}"{% if request.path == '/' %} class="active"{% endif %}>Home</a>
+          <a href="{% url 'create_dao' %}">Create DAO</a>
+          <a href="{% url 'bounty_list' %}">Bounties</a>
+          <a href="{% url 'assets' %}">Assets</a>
+        </div>
+      </div>
+    </nav>
+
+    {% if messages %}
+      <div class="messages-container">
+        {% for message in messages %}
+          <div class="message {{ message.tags }}">
+            {{ message }}
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    <main class="main-content">
+      {% block body %}{% endblock %}
+    </main>
+
+    <footer class="footer">
+      <div class="footer-content">
+        <p>&copy; 2024 RichDAO - Algorand DAO Platform | Built for Gitcoin Hackathon</p>
+        <p>Powered by Algorand Blockchain</p>
+      </div>
+    </footer>
   </body>
 </html>

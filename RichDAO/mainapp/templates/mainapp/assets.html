@@ -1,4 +1,44 @@
 {% extends 'mainapp/base.html' %}
-{%block body %}
-<h1>Your asset was created</h1>
+{% block title %}Algorand Assets{% endblock %}
+{% block body %}
+  <div class="hero">
+    <h1>Algorand Assets</h1>
+    <p>View and create Algorand Smart Assets</p>
+    <a href="{% url 'create_asset' %}" class="btn btn-primary">Create New Asset</a>
+  </div>
+
+  {% if assets %}
+    <div class="card">
+      <table>
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Unit</th>
+            <th>Total</th>
+            <th>Asset ID</th>
+            <th>Creator</th>
+            <th>Created</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for asset in assets %}
+            <tr>
+              <td>{{ asset.name }}</td>
+              <td>{{ asset.unit }}</td>
+              <td>{{ asset.total }}</td>
+              <td>{{ asset.asset_id }}</td>
+              <td>{{ asset.creator|truncatechars:30 }}</td>
+              <td>{{ asset.created|date:"M d, Y" }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="card">
+      <h2>No Assets Yet</h2>
+      <p>Create your first Algorand Smart Asset!</p>
+      <a href="{% url 'create_asset' %}" class="btn btn-primary">Create Asset</a>
+    </div>
+  {% endif %}
 {% endblock %}

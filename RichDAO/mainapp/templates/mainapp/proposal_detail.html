@@ -1,0 +1,80 @@
+{% extends 'mainapp/base.html' %}
+{% block title %}{{ proposal.proposal_name }}{% endblock %}
+{% block body %}
+  <div class="card">
+    <h1>{{ proposal.proposal_name }}</h1>
+    <span class="badge badge-{{ proposal.status }}">{{ proposal.get_status_display }}</span>
+
+    <div style="margin-top: 1.5rem;">
+      <strong>DAO:</strong> <a href="{% url 'dao_detail' proposal.dao.id %}">{{ proposal.dao.name }}</a><br>
+      <strong>Proposer:</strong> {{ proposal.proposer_name|default:proposal.proposer_wallet|truncatechars:30 }}<br>
+      <strong>Deadline:</strong> {{ proposal.deadline|date:"M d, Y H:i" }}<br>
+      <strong>Created:</strong> {{ proposal.created_at|date:"M d, Y H:i" }}
+    </div>
+
+    <h3 style="margin-top: 2rem;">Description</h3>
+    <p>{{ proposal.proposal_description }}</p>
+
+    <h3 style="margin-top: 2rem;">Voting Results</h3>
+    <div class="stats" style="margin-top: 1rem;">
+      <div class="stat-item" style="background: #d4edda;">
+        <div class="stat-value" style="color: #28a745;">{{ proposal.votes_for }}</div>
+        <div class="stat-label">Votes For</div>
+      </div>
+      <div class="stat-item" style="background: #f8d7da;">
+        <div class="stat-value" style="color: #dc3545;">{{ proposal.votes_against }}</div>
+        <div class="stat-label">Votes Against</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-value">{{ votes.count }}</div>
+        <div class="stat-label">Total Votes</div>
+      </div>
+    </div>
+
+    {% if proposal.status == 'active' %}
+      <div style="margin-top: 2rem; padding: 2rem; background: #f8f9fa; border-radius: 8px;">
+        <h3>Cast Your Vote</h3>
+        <form method="post">
+          {% csrf_token %}
+          <table>{{ form.as_table }}</table>
+          <div style="margin-top: 1rem;">
+            <button type="submit" name="vote_choice" value="True" class="btn btn-success">Vote For</button>
+            <button type="submit" name="vote_choice" value="False" class="btn btn-danger">Vote Against</button>
+          </div>
+        </form>
+      </div>
+    {% endif %}
+  </div>
+
+  <h2 style="color: white; margin: 2rem 0 1rem 0;">Vote History</h2>
+  <div class="card">
+    {% if votes %}
+      <table>
+        <thead>
+          <tr>
+            <th>Voter</th>
+            <th>Vote</th>
+            <th>Time</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for vote in votes %}
+            <tr>
+              <td>{{ vote.voter_wallet|truncatechars:30 }}</td>
+              <td>
+                {% if vote.vote_choice %}
+                  <span class="badge badge-active">For</span>
+                {% else %}
+                  <span class="badge badge-rejected">Against</span>
+                {% endif %}
+              </td>
+              <td>{{ vote.voted_at|date:"M d, Y H:i" }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p>No votes yet. Be the first to vote!</p>
+    {% endif %}
+  </div>
+{% endblock %}
